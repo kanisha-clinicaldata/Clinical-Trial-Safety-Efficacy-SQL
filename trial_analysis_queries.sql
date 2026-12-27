@@ -76,18 +76,21 @@ INNER JOIN lab_visits AS l
 GROUP BY t.treatment_arm;
 
  Q3: Checking liver toxicity risk using Hy's Law (ALT > 120 and Bilirubin > 2.4)
+     (including NULL lab check)
 SELECT 
     t.subject_id,
     t.treatment_arm,
     l.alt_u_l,
     l.total_bilirubin_mg_dl,
     CASE 
+        WHEN l.alt_u_l IS NULL OR l.total_bilirubin_mg_dl IS NULL THEN 'Missing_Lab'
         WHEN l.alt_u_l > 120 AND l.total_bilirubin_mg_dl > 2.4 THEN 'Hy_Law_Alert'
         ELSE 'Normal_Safe'
     END AS liver_safety_status
 FROM trial_subjects AS t
-INNER JOIN lab_visits AS l
+LEFT JOIN lab_visits AS l
     ON t.subject_id = l.subject_id;
+
 
  Q4: Calculating how many days after starting the drug each side effect happened
 SELECT 
